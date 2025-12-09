@@ -50,7 +50,7 @@ def detect_fuel_type(brand: str, model: str) -> str:
         return "Petrol"
     if any(x in m for x in ["hybrid", "hsd", "phev", "plug-in"]):
         return "Hybrid"
-    if any(x in m for x in ["electric", "ev", "ze", "e-tech", "e-tron"]):
+    if any(x in m for x in ["electric", "ev", "ze", "e-tech", "e-tron", "zoe"]):
         return "Electric"
 
     MODEL_FUEL_MAP = {
@@ -98,7 +98,7 @@ def normalize_model(brand: str, model: str) -> str:
 
     noise = [
         "diesel", "gasolina", "dci", "tdci", "tdi", "hdi", "cdi",
-        "energy", "edc", "cv", "hp", "kw", "5p", "3p",
+        "energy", "edc", "cv", "hp", "kw", "5p", "3p", "zoe",
         "tourer", "sport tourer", "sports tourer",
         "station", "break", "estate",
         "variant", "cw", "sport", "sports", "line", "amg", "business", "plus"
@@ -323,9 +323,6 @@ def main():
     print("Cleaning string columns...")
     df = clean_string_columns(df)
 
-    print("Removing 'diesel' from MODELO...")
-    df = clean_model_field(df)
-
     for col in [
         "WD_QID", "WD_URI", "DBPEDIA_URI",
         "VEHICLE_CLASS", "FUEL_TYPE", "NUM_DOORS",
@@ -335,6 +332,9 @@ def main():
 
     print(f"{len(df)} rows found. Enriching...")
     df = df.apply(enrich_row, axis=1)
+
+    print("Removing 'diesel' from MODELO...")
+    df = clean_model_field(df)
 
     print(f"Saving to {OUTPUT_FILE} ...")
     df.to_excel(OUTPUT_FILE, index=False)
