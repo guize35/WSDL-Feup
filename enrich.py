@@ -15,6 +15,30 @@ HEADERS = {
 
 _cache = {}
 
+# Cleaning string columns
+def clean_string_columns(df: pd.DataFrame) -> pd.DataFrame:
+    for col in df.columns:
+        if df[col].dtype == object:
+            df[col] = (
+                df[col]
+                .astype(str)
+                .str.strip() 
+                .str.replace(r"\s+", " ", regex=True)
+            )
+    return df
+
+# Clean 'diesel' from MODELO field
+def clean_model_field(df: pd.DataFrame) -> pd.DataFrame:
+    if "MODELO" in df.columns:
+        df["MODELO"] = (
+            df["MODELO"]
+            .astype(str)
+            .str.replace(r"\bdi[eai]*s[eai]*l\b", "", regex=True, flags=re.IGNORECASE)
+            .str.replace(r"\s+", " ", regex=True)
+            .str.strip()
+        )
+    return df
+
 # Heuristic for fuel detection
 def detect_fuel_type(brand: str, model: str) -> str:
     b = brand.lower()
@@ -295,6 +319,12 @@ def enrich_row(row: pd.Series) -> pd.Series:
 def main():
     print(f"Loading {INPUT_FILE} ...")
     df = pd.read_excel(INPUT_FILE)
+
+    print("Cleaning string columns...")
+    df = clean_string_columns(df)
+
+    print("Removing 'diesel' from MODELO...")
+    df = clean_model_field(df)
 
     for col in [
         "WD_QID", "WD_URI", "DBPEDIA_URI",
