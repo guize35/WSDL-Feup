@@ -1,0 +1,10 @@
+PREFIX ex:    <http://example.org/debtors-kg/>
+PREFIX foaf:  <http://xmlns.com/foaf/0.1/>
+
+SELECT DISTINCT ?debtor ?name ?vehicle
+WHERE {
+  ?debtor a ex:Debtor ;
+          foaf:name ?name ;
+          ex:hasVehicle ?vehicle .
+}
+ORDER BY ?name

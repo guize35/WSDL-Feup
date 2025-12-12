@@ -1,0 +1,103 @@
+@prefix ex:      <http://example.org/debtors-kg/> .
+@prefix foaf:    <http://xmlns.com/foaf/0.1/> .
+@prefix schema:  <http://schema.org/> .
+@prefix fibo:    <https://spec.edmcouncil.org/fibo/ontology/IND/Debt/> .
+@prefix veh:     <http://purl.org/vehicle/> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+
+ex: a owl:Ontology ;
+    rdfs:label "Debt & Vehicle Knowledge Graph"@en ;
+    rdfs:comment "Ontology for modelling debtors, debts and vehicles in a banking context."@en .
+
+ex:Debtor a owl:Class ;
+    rdfs:label "Debtor"@en ;
+    rdfs:subClassOf foaf:Person ;
+    rdfs:comment "A client who holds one or more debts with a financial institution."@en .
+
+ex:Debt a owl:Class ;
+    rdfs:label "Debt"@en ;
+    rdfs:subClassOf fibo:DebtInstrument ;
+    rdfs:comment "A credit contract or financial debt held by a debtor."@en .
+
+ex:Asset a owl:Class ;
+    rdfs:label "Asset"@en ;
+    rdfs:comment "An asset owned by a debtor, such as a vehicle."@en .
+
+ex:Vehicle a owl:Class ;
+    rdfs:label "Vehicle"@en ;
+    rdfs:subClassOf ex:Asset ,
+                    schema:Vehicle ,
+                    veh:Vehicle ;
+    rdfs:comment "A motor vehicle associated with a debtor as an asset."@en .
+
+ex:MultiAssetDebtor a owl:Class ;
+    rdfs:label "Multi-asset Debtor"@en ;
+    rdfs:comment "A debtor who owns at least two assets."@en ;
+    owl:equivalentClass [
+        a owl:Class ;
+        owl:intersectionOf (
+            ex:Debtor
+            [
+                a owl:Restriction ;
+                owl:onProperty ex:ownsAsset ;
+                owl:minQualifiedCardinality "2"^^xsd:nonNegativeInteger ;
+                owl:onClass ex:Asset
+            ]
+        )
+    ] .
+
+ex:hasDebt a owl:ObjectProperty ;
+    rdfs:label "has debt"@en ;
+    rdfs:domain ex:Debtor ;
+    rdfs:range ex:Debt ;
+    owl:inverseOf ex:isDebtOf .
+
+ex:isDebtOf a owl:ObjectProperty ;
+    rdfs:label "is debt of"@en ;
+    rdfs:domain ex:Debt ;
+    rdfs:range ex:Debtor .
+
+ex:ownsAsset a owl:ObjectProperty ;
+    rdfs:label "owns asset"@en ;
+    rdfs:domain ex:Debtor ;
+    rdfs:range ex:Asset ;
+    owl:inverseOf ex:isOwnedBy .
+
+ex:isOwnedBy a owl:ObjectProperty ;
+    rdfs:label "is owned by"@en ;
+    rdfs:domain ex:Asset ;
+    rdfs:range ex:Debtor .
+
+ex:hasVehicle a owl:ObjectProperty ;
+    rdfs:label "has vehicle"@en ;
+    rdfs:subPropertyOf ex:ownsAsset ;
+    rdfs:domain ex:Debtor ;
+    rdfs:range ex:Vehicle .
+
+ex:debtValue a owl:DatatypeProperty ;
+    rdfs:label "debt value"@en ;
+    rdfs:domain ex:Debt ;
+    rdfs:range xsd:decimal .
+
+ex:fuelType a owl:DatatypeProperty ;
+    rdfs:label "fuel type"@en ;
+    rdfs:domain ex:Vehicle ;
+    rdfs:range xsd:string .
+
+ex:debtorId a owl:DatatypeProperty ;
+    rdfs:label "debtor identifier"@en ;
+    rdfs:domain ex:Debtor ;
+    rdfs:range xsd:string .
+
+ex:debtId a owl:DatatypeProperty ;
+    rdfs:label "debt identifier"@en ;
+    rdfs:domain ex:Debt ;
+    rdfs:range xsd:string .
+
+ex:vehicleId a owl:DatatypeProperty ;
+    rdfs:label "vehicle identifier"@en ;
+    rdfs:domain ex:Vehicle ;
+    rdfs:range xsd:string .

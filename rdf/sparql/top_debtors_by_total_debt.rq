@@ -1,0 +1,15 @@
+PREFIX ex:    <http://example.org/debtors-kg/>
+PREFIX foaf:  <http://xmlns.com/foaf/0.1/>
+PREFIX xsd:   <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?debtor ?name (SUM(xsd:decimal(?value)) AS ?totalDebt)
+WHERE {
+  ?debtor a ex:Debtor ;
+          foaf:name ?name ;
+          ex:hasDebt ?debt .
+
+  ?debt ex:debtValue ?value .
+}
+GROUP BY ?debtor ?name
+ORDER BY DESC(?totalDebt)
+LIMIT 20

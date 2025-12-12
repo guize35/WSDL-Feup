@@ -1,0 +1,13 @@
+PREFIX ex: <http://example.org/debtors-kg/>
+PREFIX schema: <http://schema.org/>
+PREFIX foaf: <http://xmlns.com/foaf/0.1/>
+
+SELECT ?debtor ?name ?contract ?start ?end
+WHERE {
+  ?debtor a ex:Debtor ;
+          foaf:name ?name ;
+          ex:hasDebt ?contract .
+  OPTIONAL { ?contract schema:startDate ?start }
+  OPTIONAL { ?contract schema:endDate ?end }
+}
+ORDER BY ?debtor

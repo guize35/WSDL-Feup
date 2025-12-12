@@ -1,0 +1,13 @@
+PREFIX ex:    <http://example.org/debtors-kg/>
+PREFIX foaf:  <http://xmlns.com/foaf/0.1/>
+PREFIX xsd:   <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?debtor ?name (COUNT(?asset) AS ?numAssets)
+WHERE {
+  ?debtor a ex:Debtor ;
+          foaf:name ?name ;
+          ex:ownsAsset ?asset .
+}
+GROUP BY ?debtor ?name
+HAVING(COUNT(?asset) >= 2)
+ORDER BY DESC(?numAssets)
