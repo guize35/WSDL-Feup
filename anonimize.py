@@ -20,7 +20,8 @@ SENSITIVE_COLS = [
     "Cod_contrato",
     "Contrato",
     "COD_CLIENTE",
-    "NOME_CLIENTE"
+    "NOME_CLIENTE",
+    "MATRICULA"
 ]
 
 # Portuguese names for deterministic fake generation
