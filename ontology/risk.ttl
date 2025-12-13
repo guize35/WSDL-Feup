@@ -1,0 +1,236 @@
+@prefix ex:   <https://invisiblecloud.example/wsdl/dakg/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+#################################################################
+# Ontology header
+#################################################################
+
+ex:RiskOntology a owl:Ontology ;
+  rdfs:label "Risk classification ontology (contracts & debtors)"^^xsd:string .
+
+#################################################################
+# Core classes
+#################################################################
+
+ex:Debtor   a owl:Class .
+ex:Contract a owl:Class .
+ex:Debt     a owl:Class .
+ex:Vehicle  a owl:Class .
+
+#################################################################
+# Core object properties
+#################################################################
+
+ex:hasContract a owl:ObjectProperty ;
+  rdfs:domain ex:Debtor ;
+  rdfs:range  ex:Contract .
+
+ex:definesDebt a owl:ObjectProperty ;
+  rdfs:domain ex:Contract ;
+  rdfs:range  ex:Debt .
+
+ex:ownsVehicle a owl:ObjectProperty ;
+  rdfs:domain ex:Debtor ;
+  rdfs:range  ex:Vehicle .
+
+#################################################################
+# Core data properties used by the rules/axioms
+#################################################################
+
+ex:currentLTV a owl:DatatypeProperty ;
+  rdfs:domain ex:Contract ;
+  rdfs:range  xsd:decimal .
+
+ex:originalLTV a owl:DatatypeProperty ;
+  rdfs:domain ex:Contract ;
+  rdfs:range  xsd:decimal .
+
+ex:durationMonths a owl:DatatypeProperty ;
+  rdfs:domain ex:Contract ;
+  rdfs:range  xsd:integer .
+
+ex:latePaymentsCount a owl:DatatypeProperty ;
+  rdfs:domain ex:Debt ;
+  rdfs:range  xsd:integer .
+
+ex:outstandingAmountEur a owl:DatatypeProperty ;
+  rdfs:domain ex:Debt ;
+  rdfs:range  xsd:decimal .
+
+ex:status a owl:DatatypeProperty ;
+  rdfs:domain ex:Contract ;
+  rdfs:range  xsd:string .
+
+#################################################################
+# Helper datatypes
+#################################################################
+
+# currentLTV >= 1.20
+ex:DT_CurrentLTV_High a rdfs:Datatype ;
+  owl:onDatatype xsd:decimal ;
+  owl:withRestrictions ( [ xsd:minInclusive "1.20"^^xsd:decimal ] ) .
+
+# currentLTV < 0.80
+ex:DT_CurrentLTV_Low a rdfs:Datatype ;
+  owl:onDatatype xsd:decimal ;
+  owl:withRestrictions ( [ xsd:maxExclusive "0.80"^^xsd:decimal ] ) .
+
+# 0.80 <= currentLTV <= 1.20
+ex:DT_CurrentLTV_Medium a rdfs:Datatype ;
+  owl:onDatatype xsd:decimal ;
+  owl:withRestrictions (
+    [ xsd:minInclusive "0.80"^^xsd:decimal ]
+    [ xsd:maxInclusive "1.20"^^xsd:decimal ]
+  ) .
+
+# originalLTV >= 1.10
+ex:DT_OriginalLTV_Bump a rdfs:Datatype ;
+  owl:onDatatype xsd:decimal ;
+  owl:withRestrictions ( [ xsd:minInclusive "1.10"^^xsd:decimal ] ) .
+
+# durationMonths >= 84
+ex:DT_Duration_High a rdfs:Datatype ;
+  owl:onDatatype xsd:integer ;
+  owl:withRestrictions ( [ xsd:minInclusive "84"^^xsd:integer ] ) .
+
+# latePaymentsCount >= 3
+ex:DT_Moras_High a rdfs:Datatype ;
+  owl:onDatatype xsd:integer ;
+  owl:withRestrictions ( [ xsd:minInclusive "3"^^xsd:integer ] ) .
+
+# outstandingAmountEur > 0
+ex:DT_Debt_Positive a rdfs:Datatype ;
+  owl:onDatatype xsd:decimal ;
+  owl:withRestrictions ( [ xsd:minExclusive "0"^^xsd:decimal ] ) .
+
+#################################################################
+# Risk classes (CONTRACT-level)
+#################################################################
+
+ex:HighRiskContract   a owl:Class .
+ex:MediumRiskContract a owl:Class .
+ex:LowRiskContract    a owl:Class .
+
+# Trigger classes (readable in report)
+ex:HighRisk_By_CurrentLTV a owl:Class ;
+  owl:equivalentClass [
+    a owl:Restriction ;
+    owl:onProperty ex:currentLTV ;
+    owl:someValuesFrom ex:DT_CurrentLTV_High
+  ] .
+
+ex:HighRisk_By_OriginalLTV a owl:Class ;
+  owl:equivalentClass [
+    a owl:Restriction ;
+    owl:onProperty ex:originalLTV ;
+    owl:someValuesFrom ex:DT_OriginalLTV_Bump
+  ] .
+
+ex:HighRisk_By_LongDuration a owl:Class ;
+  owl:equivalentClass [
+    a owl:Restriction ;
+    owl:onProperty ex:durationMonths ;
+    owl:someValuesFrom ex:DT_Duration_High
+  ] .
+
+ex:HighRisk_By_ManyLatePayments a owl:Class ;
+  owl:equivalentClass [
+    a owl:Restriction ;
+    owl:onProperty ex:definesDebt ;
+    owl:someValuesFrom [
+      a owl:Restriction ;
+      owl:onProperty ex:latePaymentsCount ;
+      owl:someValuesFrom ex:DT_Moras_High
+    ]
+  ] .
+
+# "ExpiredWithDebt" trigger:
+# Contract status == "Concluído" AND linked Debt has outstandingAmountEur > 0
+ex:ExpiredWithDebt a owl:Class ;
+  owl:equivalentClass [
+    a owl:Class ;
+    owl:intersectionOf (
+      [ a owl:Restriction ;
+        owl:onProperty ex:status ;
+        owl:hasValue "Concluído"^^xsd:string
+      ]
+      [ a owl:Restriction ;
+        owl:onProperty ex:definesDebt ;
+        owl:someValuesFrom [
+          a owl:Restriction ;
+          owl:onProperty ex:outstandingAmountEur ;
+          owl:someValuesFrom ex:DT_Debt_Positive
+        ]
+      ]
+    )
+  ] .
+
+# HighRiskContract = union of all triggers
+ex:HighRiskContract owl:equivalentClass [
+  a owl:Class ;
+  owl:unionOf (
+    ex:HighRisk_By_CurrentLTV
+    ex:HighRisk_By_OriginalLTV
+    ex:HighRisk_By_LongDuration
+    ex:HighRisk_By_ManyLatePayments
+    ex:ExpiredWithDebt
+  )
+] .
+
+# LowRiskContract = currentLTV < 0.80 (simple, clean, defensible)
+ex:LowRiskContract owl:equivalentClass [
+  a owl:Restriction ;
+  owl:onProperty ex:currentLTV ;
+  owl:someValuesFrom ex:DT_CurrentLTV_Low
+] .
+
+# MediumRiskContract = 0.80 <= currentLTV <= 1.20
+# (Note: Medium here is purely LTV-range; "High" triggers can still apply separately.)
+ex:MediumRiskContract owl:equivalentClass [
+  a owl:Restriction ;
+  owl:onProperty ex:currentLTV ;
+  owl:someValuesFrom ex:DT_CurrentLTV_Medium
+] .
+
+ex:HighRiskDebtor   a owl:Class .
+ex:MediumRiskDebtor a owl:Class .
+ex:LowRiskDebtor    a owl:Class .
+
+# Debtor is high risk if they have at least one high risk contract
+ex:HighRiskDebtor owl:equivalentClass [
+  a owl:Restriction ;
+  owl:onProperty ex:hasContract ;
+  owl:someValuesFrom ex:HighRiskContract
+] .
+
+# Debtor is low risk if they have at least one low risk contract
+ex:LowRiskDebtor owl:equivalentClass [
+  a owl:Restriction ;
+  owl:onProperty ex:hasContract ;
+  owl:someValuesFrom ex:LowRiskContract
+] .
+
+# Debtor is medium risk if they have at least one medium risk contract
+ex:MediumRiskDebtor owl:equivalentClass [
+  a owl:Restriction ;
+  owl:onProperty ex:hasContract ;
+  owl:someValuesFrom ex:MediumRiskContract
+] .
+
+# Multi-contract debtor: hasContract >= 2
+ex:MultiContractDebtor a owl:Class ;
+  owl:equivalentClass [
+    a owl:Restriction ;
+    owl:onProperty ex:hasContract ;
+    owl:minCardinality "2"^^xsd:nonNegativeInteger
+  ] .
+
+# Multi-vehicle debtor: ownsVehicle >= 2
+ex:MultiVehicleDebtor a owl:Class ;
+  owl:equivalentClass [
+    a owl:Restriction ;
+    owl:onProperty ex:ownsVehicle ;
+    owl:minCardinality "2"^^xsd:nonNegativeInteger
+  ] .

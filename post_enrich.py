@@ -219,12 +219,6 @@ def main():
         axis=1
     )
 
-    # Risk
-    print("Classifying RISK_LEVEL...")
-    out = df.apply(classify_risk, axis=1, result_type="expand")
-    df["RISK_LEVEL"] = out[0]
-    df["RISK_EXPLAIN"] = out[1]
-
     print(f"Saving to {OUTPUT_FILE} ...")
     df.to_excel(OUTPUT_FILE, index=False)
 

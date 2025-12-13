@@ -237,14 +237,6 @@ def main():
         if cur_ltv is not None:
             g.add((contract, EX.currentLTV, Literal(cur_ltv, datatype=XSD.decimal)))
 
-        risk = row.get("RISK_LEVEL")
-        if not is_blank(risk):
-            g.add((contract, EX.riskLevel, Literal(risk, datatype=XSD.string)))
-
-        rex = row.get("RISK_EXPLAIN")
-        if not is_blank(rex):
-            g.add((contract, EX.riskExplain, Literal(rex, datatype=XSD.string)))
-
         g.add((debtor, RDF.type, EX.Debtor))
         g.add((contract, RDF.type, EX.Contract))
         g.add((debt, RDF.type, EX.Debt))
