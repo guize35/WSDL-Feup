@@ -1,9 +1,0 @@
-PREFIX ex: <http://example.org/debtors-kg/>
-
-SELECT ?fuel (COUNT(?v) AS ?numVehicles)
-WHERE {
-  ?v a ex:Vehicle ;
-     ex:fuelType ?fuel .
-}
-GROUP BY ?fuel
-ORDER BY DESC(?numVehicles)

@@ -1,0 +1,151 @@
+@prefix ex:   <https://invisiblecloud.example/wsdl/dakg/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+
+#################################################################
+# Ontology header
+#################################################################
+
+ex:RiskOntology a owl:Ontology ;
+  rdfs:label "Risk classification ontology (contracts & debtors)"^^xsd:string .
+
+#################################################################
+# Core classes
+#################################################################
+
+ex:Debtor   a owl:Class .
+ex:Contract a owl:Class .
+ex:Debt     a owl:Class .
+ex:Vehicle  a owl:Class .
+
+#################################################################
+# Risk level as individuals
+#################################################################
+
+ex:RiskLevel a owl:Class .
+
+ex:High   a ex:RiskLevel ; rdfs:label "High"^^xsd:string .
+ex:Medium a ex:RiskLevel ; rdfs:label "Medium"^^xsd:string .
+ex:Low    a ex:RiskLevel ; rdfs:label "Low"^^xsd:string .
+
+#################################################################
+# Core object properties
+#################################################################
+
+ex:hasContract a owl:ObjectProperty ;
+  rdfs:domain ex:Debtor ;
+  rdfs:range  ex:Contract .
+
+ex:definesDebt a owl:ObjectProperty ;
+  rdfs:domain ex:Contract ;
+  rdfs:range  ex:Debt .
+
+ex:ownsVehicle a owl:ObjectProperty ;
+  rdfs:domain ex:Debtor ;
+  rdfs:range  ex:Vehicle .
+
+#################################################################
+# Risk property (single-valued)
+#################################################################
+
+ex:hasRiskLevel a owl:ObjectProperty ;
+  rdfs:domain ex:Contract ;
+  rdfs:range  ex:RiskLevel ;
+  a owl:FunctionalProperty .
+
+#################################################################
+# Core data properties (used by ETL / classification step)
+#################################################################
+
+ex:currentLTV a owl:DatatypeProperty ;
+  rdfs:domain ex:Contract ;
+  rdfs:range  xsd:decimal .
+
+ex:originalLTV a owl:DatatypeProperty ;
+  rdfs:domain ex:Contract ;
+  rdfs:range  xsd:decimal .
+
+ex:durationMonths a owl:DatatypeProperty ;
+  rdfs:domain ex:Contract ;
+  rdfs:range  xsd:integer .
+
+ex:latePaymentsCount a owl:DatatypeProperty ;
+  rdfs:domain ex:Debt ;
+  rdfs:range  xsd:integer .
+
+ex:outstandingAmountEur a owl:DatatypeProperty ;
+  rdfs:domain ex:Debt ;
+  rdfs:range  xsd:decimal .
+
+ex:status a owl:DatatypeProperty ;
+  rdfs:domain ex:Contract ;
+  rdfs:range  xsd:string .
+
+#################################################################
+# Risk classes (CONTRACT-level) derived from hasRiskLevel
+#################################################################
+
+ex:HighRiskContract   a owl:Class ;
+  owl:equivalentClass [
+    a owl:Restriction ;
+    owl:onProperty ex:hasRiskLevel ;
+    owl:hasValue ex:High
+  ] .
+
+ex:MediumRiskContract a owl:Class ;
+  owl:equivalentClass [
+    a owl:Restriction ;
+    owl:onProperty ex:hasRiskLevel ;
+    owl:hasValue ex:Medium
+  ] .
+
+ex:LowRiskContract    a owl:Class ;
+  owl:equivalentClass [
+    a owl:Restriction ;
+    owl:onProperty ex:hasRiskLevel ;
+    owl:hasValue ex:Low
+  ] .
+
+#################################################################
+# Risk classes (DEBTOR-level) inferred by reasoner
+#################################################################
+
+ex:HighRiskDebtor   a owl:Class ;
+  owl:equivalentClass [
+    a owl:Restriction ;
+    owl:onProperty ex:hasContract ;
+    owl:someValuesFrom ex:HighRiskContract
+  ] .
+
+ex:MediumRiskDebtor a owl:Class ;
+  owl:equivalentClass [
+    a owl:Restriction ;
+    owl:onProperty ex:hasContract ;
+    owl:someValuesFrom ex:MediumRiskContract
+  ] .
+
+ex:LowRiskDebtor    a owl:Class ;
+  owl:equivalentClass [
+    a owl:Restriction ;
+    owl:onProperty ex:hasContract ;
+    owl:someValuesFrom ex:LowRiskContract
+  ] .
+
+#################################################################
+# Other derived classes (still reasoner-friendly)
+#################################################################
+
+ex:MultiContractDebtor a owl:Class ;
+  owl:equivalentClass [
+    a owl:Restriction ;
+    owl:onProperty ex:hasContract ;
+    owl:minCardinality "2"^^xsd:nonNegativeInteger
+  ] .
+
+ex:MultiVehicleDebtor a owl:Class ;
+  owl:equivalentClass [
+    a owl:Restriction ;
+    owl:onProperty ex:ownsVehicle ;
+    owl:minCardinality "2"^^xsd:nonNegativeInteger
+  ] .

@@ -1,6 +1,8 @@
 # wsdl
 
-Run the following command to generate the RDF files from the dataset:
+To execute:
 
-```bash
-python to_rdf.py
+```SHELL
+pip install -r requirements.txt
+python3 gui.py
+```
