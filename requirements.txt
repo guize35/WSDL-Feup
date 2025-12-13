@@ -1,4 +1,5 @@
 pandas
-rdflib
 python-dotenv
 openpyxl
+rdflib>=6.3.2
+owlrl>=6.0.2
