@@ -1,6 +1,6 @@
 pandas
 python-dotenv
 openpyxl
+requests
 rdflib>=6.3.2
 owlrl>=6.0.2
-owlready2
