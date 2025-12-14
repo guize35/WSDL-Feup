@@ -13,7 +13,7 @@ load_dotenv()
 # ----------------------------
 
 # GeoNames
-GEONAMES_USERNAME = os.getenv("GEONAMES_USERNAME", "up202004846")
+GEONAMES_USERNAME = os.getenv("GEONAMES_USERNAME")
 GEONAMES_SEARCH_JSON = "http://api.geonames.org/searchJSON"
 
 INPUT_FILE = "data/ANONYMIZED.xlsx"
