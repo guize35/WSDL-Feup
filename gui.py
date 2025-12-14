@@ -386,7 +386,7 @@ class KGApp(tk.Tk):
         self._progress_label = None
 
     # ----------------------------
-    # Fast risk assignment (Option C)
+    # Fast risk assignment
     # ----------------------------
     def _assign_risk_levels(self, g: Graph):
         """
