@@ -24,7 +24,7 @@ WIKIDATA_SEARCH_URL = "https://www.wikidata.org/w/api.php"
 WIKIDATA_SPARQL_URL = "https://query.wikidata.org/sparql"
 
 HEADERS = {
-    "User-Agent": "wsdl-debtor-asset-kg/1.0 (https://github.com/SEU_USER/wsdl)"
+    "User-Agent": "wsdl-debtor-asset-kg/1.0 (https://github.com/JCoelho13/wsdl)"
 }
 
 _cache = {}
